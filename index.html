@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranking LOCOSER · En vivo</title>
+<meta name="description" content="Ranking oficial acumulado de los viewers de LocoSer (Kick + YouTube), actualizado en vivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fira+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: 'Fira Sans', system-ui, sans-serif; color: #fff; min-height: 100vh;
+    background: radial-gradient(900px 600px at 85% -10%, rgba(57,211,83,.20), transparent 60%),
+                radial-gradient(800px 700px at -10% 110%, rgba(245,197,24,.14), transparent 60%), #0a0e18;
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 18px 60px; }
+  .tag { display: inline-block; background: #39d353; color: #06210f; font-weight: 800; font-size: 13px; letter-spacing: 1.5px; padding: 6px 14px; border-radius: 30px; }
+  .live { display: inline-flex; align-items: center; gap: 7px; margin-left: 8px; font-size: 13px; color: #aab3c8; font-weight: 600; }
+  .live i { width: 9px; height: 9px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 0 0 rgba(255,59,59,.6); animation: pulse 1.8s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(255,59,59,0); } 100% { box-shadow: 0 0 0 0 rgba(255,59,59,0); } }
+  h1 { font-family: 'Archivo Black', sans-serif; font-size: clamp(38px, 8vw, 64px); line-height: 1; margin-top: 14px; }
+  h1 span { color: #f5c518; }
+  .sub { color: #aab3c8; font-size: 16px; margin-top: 10px; }
+  .sub b { color: #fff; }
+  .search { margin-top: 22px; width: 100%; padding: 14px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06); color: #fff; font-size: 17px; font-family: inherit; outline: none; }
+  .search:focus { border-color: #39d353; }
+  .list { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+  .row { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 12px;
+    background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.07); }
+  .row.r1 { background: linear-gradient(90deg,rgba(245,197,24,.28),rgba(245,197,24,.06)); border-color: rgba(245,197,24,.6); }
+  .row.r2 { background: linear-gradient(90deg,rgba(200,210,225,.22),rgba(200,210,225,.05)); border-color: rgba(200,210,225,.45); }
+  .row.r3 { background: linear-gradient(90deg,rgba(205,120,60,.26),rgba(205,120,60,.05)); border-color: rgba(205,120,60,.5); }
+  .row.hit { outline: 2px solid #39d353; }
+  .pos { width: 48px; flex: none; text-align: center; font-family: 'Archivo Black'; color: #7d879e; font-size: 16px; }
+  .medal { width: 36px; height: 36px; margin: 0 6px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Archivo Black'; color: #1a1300; }
+  .m1 { background: linear-gradient(145deg,#ffe27a,#d4a017); } .m2 { background: linear-gradient(145deg,#f1f4f8,#9aa3b2); } .m3 { background: linear-gradient(145deg,#f3b07a,#c46a2b); }
+  .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .K { background: #39d353; } .Y { background: #ff3b3b; } .KY { background: linear-gradient(90deg,#39d353 50%,#ff3b3b 50%); }
+  .name { flex: 1; font-weight: 700; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .days { color: #8992a8; font-size: 14px; white-space: nowrap; }
+  .pts { width: 92px; text-align: right; font-family: 'Archivo Black'; font-size: 22px; color: #f5c518; white-space: nowrap; }
+  .pts small { font-family: 'Fira Sans'; font-weight: 800; font-size: 11px; color: #c9a227; margin-left: 4px; }
+  .more { margin: 18px auto 0; display: block; padding: 12px 22px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15);
+    background: rgba(255,255,255,.06); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; }
+  .empty { color: #8992a8; text-align: center; padding: 30px 0; }
+  .foot { margin-top: 30px; color: #6b7286; font-size: 13px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; }
+  .lg { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
+  @media (max-width: 560px) { .days { display: none; } .name { font-size: 16px; } .pts { font-size: 19px; width: 76px; } .row { gap: 10px; padding: 9px 12px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">RANKING DEL CANAL</span><span class="live"><i></i>EN VIVO</span>
+  <h1>RANKING <span>LOCOSER</span></h1>
+  <div class="sub" id="sub">Cargando ranking…</div>
+  <input class="search" id="q" type="search" placeholder="Buscá tu nombre…" autocomplete="off">
+  <div class="list" id="list"></div>
+  <button class="more" id="more" style="display:none">Ver más</button>
+  <div class="foot">
+    <div><span class="lg"><span class="dot K"></span>Kick</span><span class="lg"><span class="dot Y"></span>YouTube</span><span class="lg"><span class="dot KY"></span>Ambas</span></div>
+    <div id="upd"></div>
+  </div>
+</div>
+<script>
+  var DATA = null, SHOW = 100;
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var norm = function (s) { return String(s).toLowerCase().replace(/[@\s_\-.]+/g, ""); };
+  var fmt = function (n) { return Number(n).toLocaleString("es-AR"); };
+
+  function rowHTML(r, hit) {
+    var pos = r[0] <= 3 ? '<div class="medal m' + r[0] + '">' + r[0] + '</div>' : '<div class="pos">#' + r[0] + '</div>';
+    return '<div class="row' + (r[0] <= 3 ? " r" + r[0] : "") + (hit ? " hit" : "") + '">' + pos +
+      '<span class="dot ' + r[4] + '"></span><div class="name">' + esc(r[1]) + '</div>' +
+      '<div class="days">' + r[3] + '/' + DATA.total_days + ' días</div>' +
+      '<div class="pts">' + fmt(r[2]) + '<small>PTS</small></div></div>';
+  }
+
+  function render() {
+    if (!DATA) return;
+    var q = norm(document.getElementById("q").value || "");
+    var rows = DATA.rows, out = [], more = document.getElementById("more");
+    if (q) {
+      for (var i = 0; i < rows.length && out.length < 50; i++) if (norm(rows[i][1]).indexOf(q) !== -1) out.push(rowHTML(rows[i], true));
+      more.style.display = "none";
+      document.getElementById("list").innerHTML = out.length ? out.join("") : '<div class="empty">No encontramos ese nombre en el ranking.</div>';
+      return;
+    }
+    for (var j = 0; j < Math.min(SHOW, rows.length); j++) out.push(rowHTML(rows[j], false));
+    document.getElementById("list").innerHTML = out.join("");
+    more.style.display = SHOW < rows.length ? "block" : "none";
+    more.textContent = "Ver más (" + fmt(rows.length - SHOW) + " restantes)";
+  }
+
+  function updLabel() {
+    if (!DATA || !DATA.updated_at) return;
+    var mins = Math.max(0, Math.round((Date.now() / 1000 - DATA.updated_at) / 60));
+    document.getElementById("upd").textContent = "Actualizado " + (mins < 1 ? "hace instantes" : "hace " + mins + " min");
+  }
+
+  function load() {
+    fetch("ranking.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        DATA = d;
+        document.getElementById("sub").innerHTML = "Acumulado oficial · <b>" + d.total_days + " días</b> (" + esc(d.first_day) + " al " + esc(d.last_day) + ") · <b>" + fmt(d.viewers) + "</b> viewers · Kick + YouTube";
+        render(); updLabel();
+      })
+      .catch(function () { if (!DATA) document.getElementById("sub").textContent = "No se pudo cargar el ranking. Probá de nuevo en un rato."; });
+  }
+
+  document.getElementById("q").addEventListener("input", render);
+  document.getElementById("more").addEventListener("click", function () { SHOW += 200; render(); });
+  load();
+  setInterval(load, 60000);
+  setInterval(updLabel, 30000);
+</script>
+</body>
+</html>
